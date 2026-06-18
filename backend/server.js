@@ -322,7 +322,12 @@ async function handleApi(req, res, pathname) {
       if (project.status === "settled") {
         throw new Error("已结算项目不能继续上报进度");
       }
-      if (project.status === "overdue_frozen") {
+      const justFrozen = checkAndFreezeOverdue(project);
+      if (justFrozen || project.status === "overdue_frozen") {
+        if (justFrozen) {
+          project.updatedAt = now();
+          writeStore(store);
+        }
         throw new Error(`项目已超期冻结（截止日期：${project.deadline}），请联系建设单位解锁后再上报。`);
       }
       const progress = requireNumber(body.progress, "进度", 0, 100);
@@ -349,6 +354,14 @@ async function handleApi(req, res, pathname) {
     if (action === "acceptance") {
       if (project.progress < 100) {
         throw new Error("进度未达到 100%，不能申请验收");
+      }
+      const justFrozen = checkAndFreezeOverdue(project);
+      if (justFrozen || project.status === "overdue_frozen") {
+        if (justFrozen) {
+          project.updatedAt = now();
+          writeStore(store);
+        }
+        throw new Error(`项目已超期冻结（截止日期：${project.deadline}），请联系建设单位解锁后再申请验收。`);
       }
       const pending = project.acceptanceRequests.some(item => item.status === "pending");
       if (pending) {
@@ -401,6 +414,14 @@ async function handleApi(req, res, pathname) {
       const accepted = project.acceptanceRequests.some(item => item.status === "approved");
       if (!accepted) {
         throw new Error("项目未验收通过，不能申请结算");
+      }
+      const justFrozen = checkAndFreezeOverdue(project);
+      if (justFrozen || project.status === "overdue_frozen") {
+        if (justFrozen) {
+          project.updatedAt = now();
+          writeStore(store);
+        }
+        throw new Error(`项目已超期冻结（截止日期：${project.deadline}），请联系建设单位解锁后再申请结算。`);
       }
       const pending = project.settlementRequests.some(item => item.status === "pending");
       if (pending) {

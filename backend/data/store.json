@@ -36,23 +36,14 @@
       "contractAmount": 1280000,
       "paidAmount": 384000,
       "settlementAmount": 0,
-      "progress": 70,
+      "progress": 62,
       "stage": "基础与铺装",
       "status": "in_progress",
       "statusText": "施工中",
       "riskLevel": "中",
       "deadline": "2026-07-22",
-      "updatedAt": "2026-06-18T02:23:19.124Z",
+      "updatedAt": "2026-06-18T02:53:42.206Z",
       "progressReports": [
-        {
-          "id": "r-34b2d4aa",
-          "progress": 70,
-          "stage": "基础与铺装",
-          "summary": "主路铺装完成，亲水平台钢构安装完成。",
-          "blockers": "暂无",
-          "reporter": "周承包",
-          "createdAt": "2026-06-18T02:23:19.124Z"
-        },
         {
           "id": "r-seed-1",
           "progress": 62,
@@ -60,25 +51,18 @@
           "summary": "主路基层完成，亲水平台钢构安装完成 70%。",
           "blockers": "夜间噪声审批未批复，西侧铺装班组暂缓进场。",
           "reporter": "周承包",
-          "createdAt": "2026-06-18T02:22:24.632Z"
+          "createdAt": "2026-06-18T02:53:42.206Z"
         }
       ],
       "acceptanceRequests": [],
       "settlementRequests": [],
       "events": [
         {
-          "id": "e-7bb27bcf",
-          "type": "进度上报",
-          "actor": "周承包",
-          "message": "更新到 70%：主路铺装完成，亲水平台钢构安装完成。",
-          "createdAt": "2026-06-18T02:23:19.124Z"
-        },
-        {
-          "id": "e-5a15d2f3",
+          "id": "e-846b8dfa",
           "type": "立项",
           "actor": "系统",
           "message": "项目已进入施工进度跟踪。",
-          "createdAt": "2026-06-18T02:22:24.632Z"
+          "createdAt": "2026-06-18T02:53:42.206Z"
         }
       ]
     },
@@ -93,21 +77,21 @@
       "paidAmount": 228000,
       "settlementAmount": 0,
       "progress": 100,
-      "stage": "????",
+      "stage": "竣工资料",
       "status": "ready_acceptance",
       "statusText": "可申请验收",
       "riskLevel": "低",
-      "deadline": "2026-07-10",
-      "updatedAt": "2026-06-18T02:23:16.829Z",
+      "deadline": "2026-07-20",
+      "updatedAt": "2026-06-18T02:57:32.134Z",
       "progressReports": [
         {
-          "id": "r-973ee18c",
+          "id": "r-0dc8ba20",
           "progress": 100,
-          "stage": "????",
-          "summary": "???????,????????",
+          "stage": "竣工资料",
+          "summary": "解锁后正常上报，资料已整理完成。",
           "blockers": "",
-          "reporter": "???",
-          "createdAt": "2026-06-18T02:23:16.829Z"
+          "reporter": "周承包",
+          "createdAt": "2026-06-18T02:57:32.134Z"
         },
         {
           "id": "r-seed-2",
@@ -116,44 +100,44 @@
           "summary": "屋面防水、墙面修补和电路整理均已完成。",
           "blockers": "等待建设单位组织联合验收。",
           "reporter": "周承包",
-          "createdAt": "2026-06-18T02:22:24.632Z"
+          "createdAt": "2026-06-18T02:53:42.206Z"
         }
       ],
       "acceptanceRequests": [],
       "settlementRequests": [],
       "events": [
         {
-          "id": "e-bd6ba14c",
+          "id": "e-29ebe4be",
           "type": "进度上报",
-          "actor": "???",
-          "message": "更新到 100%：???????,????????",
-          "createdAt": "2026-06-18T02:23:16.829Z"
+          "actor": "周承包",
+          "message": "更新到 100%：解锁后正常上报，资料已整理完成。",
+          "createdAt": "2026-06-18T02:57:32.134Z"
         },
         {
-          "id": "e-85e84be9",
+          "id": "e-ed99a1dd",
           "type": "解锁",
-          "actor": "???",
-          "message": "延期说明：???????,???????10?,??????????，新截止日期：2026-07-10",
-          "createdAt": "2026-06-18T02:23:01.917Z"
+          "actor": "林业主",
+          "message": "延期说明：受疫情封控影响，材料进场延误，已协调赶工，同意延期至7月20日。，新截止日期：2026-07-20",
+          "createdAt": "2026-06-18T02:57:32.087Z"
         },
         {
-          "id": "e-e424ae31",
+          "id": "e-f295adc3",
           "type": "超期冻结",
           "actor": "系统",
           "message": "项目已超过截止日期 2026-06-10，系统自动冻结。",
-          "createdAt": "2026-06-18T02:22:34.095Z"
+          "createdAt": "2026-06-18T02:56:59.885Z"
         },
         {
-          "id": "e-cdf8823c",
+          "id": "e-99835c63",
           "type": "立项",
           "actor": "系统",
           "message": "项目已进入施工进度跟踪。",
-          "createdAt": "2026-06-18T02:22:24.632Z"
+          "createdAt": "2026-06-18T02:53:42.206Z"
         }
       ],
-      "unlockedBy": "???",
-      "unlockRemark": "???????,???????10?,??????????",
-      "unlockedAt": "2026-06-18T02:23:01.917Z"
+      "unlockedBy": "林业主",
+      "unlockRemark": "受疫情封控影响，材料进场延误，已协调赶工，同意延期至7月20日。",
+      "unlockedAt": "2026-06-18T02:57:32.087Z"
     }
   ]
 }
