@@ -115,6 +115,18 @@
                 <label>确认说明<textarea name="payComment" rows="3" required></textarea></label>
                 <button type="submit">确认结算</button>
               </form>
+
+              <form class="panel form-panel unlock-form" id="unlockForm">
+                <div class="section-head">
+                  <h2>超期解锁</h2>
+                  <span class="hint">建设单位</span>
+                </div>
+                <label>延期说明<textarea name="unlockRemark" rows="3" required placeholder="请填写延期原因和处理方案..."></textarea></label>
+                <label>新截止日期（可选）
+                  <input name="newDeadline" type="date" />
+                </label>
+                <button type="submit">解锁并恢复项目</button>
+              </form>
             </section>
 
             <section class="panel timeline-panel">

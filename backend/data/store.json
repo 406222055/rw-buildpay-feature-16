@@ -36,14 +36,23 @@
       "contractAmount": 1280000,
       "paidAmount": 384000,
       "settlementAmount": 0,
-      "progress": 62,
+      "progress": 70,
       "stage": "基础与铺装",
       "status": "in_progress",
       "statusText": "施工中",
       "riskLevel": "中",
       "deadline": "2026-07-22",
-      "updatedAt": "2026-06-18T01:27:47.345Z",
+      "updatedAt": "2026-06-18T02:23:19.124Z",
       "progressReports": [
+        {
+          "id": "r-34b2d4aa",
+          "progress": 70,
+          "stage": "基础与铺装",
+          "summary": "主路铺装完成，亲水平台钢构安装完成。",
+          "blockers": "暂无",
+          "reporter": "周承包",
+          "createdAt": "2026-06-18T02:23:19.124Z"
+        },
         {
           "id": "r-seed-1",
           "progress": 62,
@@ -51,18 +60,25 @@
           "summary": "主路基层完成，亲水平台钢构安装完成 70%。",
           "blockers": "夜间噪声审批未批复，西侧铺装班组暂缓进场。",
           "reporter": "周承包",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T02:22:24.632Z"
         }
       ],
       "acceptanceRequests": [],
       "settlementRequests": [],
       "events": [
         {
-          "id": "e-b3c7b291",
+          "id": "e-7bb27bcf",
+          "type": "进度上报",
+          "actor": "周承包",
+          "message": "更新到 70%：主路铺装完成，亲水平台钢构安装完成。",
+          "createdAt": "2026-06-18T02:23:19.124Z"
+        },
+        {
+          "id": "e-5a15d2f3",
           "type": "立项",
           "actor": "系统",
           "message": "项目已进入施工进度跟踪。",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T02:22:24.632Z"
         }
       ]
     },
@@ -77,13 +93,22 @@
       "paidAmount": 228000,
       "settlementAmount": 0,
       "progress": 100,
-      "stage": "竣工资料",
-      "status": "acceptance_requested",
-      "statusText": "待验收",
+      "stage": "????",
+      "status": "ready_acceptance",
+      "statusText": "可申请验收",
       "riskLevel": "低",
-      "deadline": "2026-06-29",
-      "updatedAt": "2026-06-18T01:27:47.345Z",
+      "deadline": "2026-07-10",
+      "updatedAt": "2026-06-18T02:23:16.829Z",
       "progressReports": [
+        {
+          "id": "r-973ee18c",
+          "progress": 100,
+          "stage": "????",
+          "summary": "???????,????????",
+          "blockers": "",
+          "reporter": "???",
+          "createdAt": "2026-06-18T02:23:16.829Z"
+        },
         {
           "id": "r-seed-2",
           "progress": 100,
@@ -91,33 +116,44 @@
           "summary": "屋面防水、墙面修补和电路整理均已完成。",
           "blockers": "等待建设单位组织联合验收。",
           "reporter": "周承包",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T02:22:24.632Z"
         }
       ],
-      "acceptanceRequests": [
-        {
-          "id": "a-seed-1",
-          "scope": "教学楼二至四层修缮工程",
-          "evidence": "竣工图、材料合格证、现场照片已提交。",
-          "status": "pending",
-          "statusText": "待验收",
-          "requestedBy": "周承包",
-          "requestedAt": "2026-06-18T01:27:47.345Z",
-          "reviewedBy": "",
-          "reviewedAt": "",
-          "comment": ""
-        }
-      ],
+      "acceptanceRequests": [],
       "settlementRequests": [],
       "events": [
         {
-          "id": "e-afcd143a",
-          "type": "验收申请",
-          "actor": "周承包",
-          "message": "提交教学楼二至四层修缮工程验收。",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "id": "e-bd6ba14c",
+          "type": "进度上报",
+          "actor": "???",
+          "message": "更新到 100%：???????,????????",
+          "createdAt": "2026-06-18T02:23:16.829Z"
+        },
+        {
+          "id": "e-85e84be9",
+          "type": "解锁",
+          "actor": "???",
+          "message": "延期说明：???????,???????10?,??????????，新截止日期：2026-07-10",
+          "createdAt": "2026-06-18T02:23:01.917Z"
+        },
+        {
+          "id": "e-e424ae31",
+          "type": "超期冻结",
+          "actor": "系统",
+          "message": "项目已超过截止日期 2026-06-10，系统自动冻结。",
+          "createdAt": "2026-06-18T02:22:34.095Z"
+        },
+        {
+          "id": "e-cdf8823c",
+          "type": "立项",
+          "actor": "系统",
+          "message": "项目已进入施工进度跟踪。",
+          "createdAt": "2026-06-18T02:22:24.632Z"
         }
-      ]
+      ],
+      "unlockedBy": "???",
+      "unlockRemark": "???????,???????10?,??????????",
+      "unlockedAt": "2026-06-18T02:23:01.917Z"
     }
   ]
 }

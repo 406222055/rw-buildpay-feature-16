@@ -84,10 +84,10 @@ function seedData() {
         settlementAmount: 0,
         progress: 100,
         stage: "竣工资料",
-        status: "acceptance_requested",
-        statusText: "待验收",
+        status: "in_progress",
+        statusText: "施工中",
         riskLevel: "低",
-        deadline: "2026-06-29",
+        deadline: "2026-06-10",
         updatedAt: time,
         progressReports: [
           {
@@ -100,23 +100,10 @@ function seedData() {
             createdAt: time
           }
         ],
-        acceptanceRequests: [
-          {
-            id: "a-seed-1",
-            scope: "教学楼二至四层修缮工程",
-            evidence: "竣工图、材料合格证、现场照片已提交。",
-            status: "pending",
-            statusText: "待验收",
-            requestedBy: "周承包",
-            requestedAt: time,
-            reviewedBy: "",
-            reviewedAt: "",
-            comment: ""
-          }
-        ],
+        acceptanceRequests: [],
         settlementRequests: [],
         events: [
-          { id: makeId("e"), type: "验收申请", actor: "周承包", message: "提交教学楼二至四层修缮工程验收。", createdAt: time }
+          { id: makeId("e"), type: "立项", actor: "系统", message: "项目已进入施工进度跟踪。", createdAt: time }
         ]
       }
     ]
@@ -187,7 +174,11 @@ function publicProject(project) {
     ...project,
     latestAcceptance,
     latestSettlement,
-    unpaidAmount: Math.max(project.contractAmount - project.paidAmount, 0)
+    unpaidAmount: Math.max(project.contractAmount - project.paidAmount, 0),
+    isOverdue: project.status === "overdue_frozen",
+    unlockedBy: project.unlockedBy || "",
+    unlockRemark: project.unlockRemark || "",
+    unlockedAt: project.unlockedAt || ""
   };
 }
 
@@ -195,7 +186,31 @@ function findProject(store, id) {
   return store.projects.find(project => project.id === id);
 }
 
+function isDeadlinePassed(deadline) {
+  if (!deadline) return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const deadlineDate = new Date(deadline);
+  deadlineDate.setHours(0, 0, 0, 0);
+  return deadlineDate < today;
+}
+
+function checkAndFreezeOverdue(project) {
+  const terminalStatuses = ["settled", "accepted"];
+  if (terminalStatuses.includes(project.status)) return false;
+  if (project.status === "overdue_frozen") return false;
+  if (isDeadlinePassed(project.deadline)) {
+    project.status = "overdue_frozen";
+    project.statusText = "超期冻结";
+    appendEvent(project, "超期冻结", "系统", `项目已超过截止日期 ${project.deadline}，系统自动冻结。`);
+    return true;
+  }
+  return false;
+}
+
 function refreshProjectStatus(project) {
+  if (project.status === "overdue_frozen") return;
+
   const latestAcceptance = project.acceptanceRequests[project.acceptanceRequests.length - 1];
   const latestSettlement = project.settlementRequests[project.settlementRequests.length - 1];
 
@@ -257,10 +272,20 @@ async function handleApi(req, res, pathname) {
   const store = readStore();
 
   if (req.method === "GET" && pathname === "/api/overview") {
+    let storeChanged = false;
+    store.projects.forEach(project => {
+      if (checkAndFreezeOverdue(project)) {
+        storeChanged = true;
+      }
+    });
+    if (storeChanged) {
+      writeStore(store);
+    }
     const totalContract = store.projects.reduce((sum, item) => sum + item.contractAmount, 0);
     const totalPaid = store.projects.reduce((sum, item) => sum + item.paidAmount, 0);
     const pendingAcceptance = store.projects.filter(item => item.status === "acceptance_requested").length;
     const pendingSettlement = store.projects.filter(item => item.status === "settlement_requested").length;
+    const overdueCount = store.projects.filter(item => item.status === "overdue_frozen").length;
     sendJson(res, 200, {
       projects: store.projects.map(publicProject),
       users: store.users,
@@ -270,13 +295,14 @@ async function handleApi(req, res, pathname) {
         totalPaid,
         pendingAcceptance,
         pendingSettlement,
+        overdueCount,
         averageProgress: Math.round(store.projects.reduce((sum, item) => sum + item.progress, 0) / store.projects.length)
       }
     });
     return;
   }
 
-  const match = pathname.match(/^\/api\/projects\/([^/]+)\/(progress|acceptance|acceptance-review|settlement|settlement-pay)$/);
+  const match = pathname.match(/^\/api\/projects\/([^/]+)\/(progress|acceptance|acceptance-review|settlement|settlement-pay|unlock)$/);
   if (!match || req.method !== "POST") {
     sendError(res, 404, "接口不存在");
     return;
@@ -295,6 +321,9 @@ async function handleApi(req, res, pathname) {
     if (action === "progress") {
       if (project.status === "settled") {
         throw new Error("已结算项目不能继续上报进度");
+      }
+      if (project.status === "overdue_frozen") {
+        throw new Error(`项目已超期冻结（截止日期：${project.deadline}），请联系建设单位解锁后再上报。`);
       }
       const progress = requireNumber(body.progress, "进度", 0, 100);
       const stage = requireText(body.stage, "当前阶段");
@@ -419,6 +448,29 @@ async function handleApi(req, res, pathname) {
       project.paidAmount = Math.min(project.contractAmount, project.paidAmount + pending.finalAmount);
       refreshProjectStatus(project);
       appendEvent(project, "结算确认", paidBy, payComment);
+    }
+
+    if (action === "unlock") {
+      if (project.status !== "overdue_frozen") {
+        throw new Error("当前项目未处于超期冻结状态，无需解锁");
+      }
+      const unlockBy = requireText(body.unlockBy, "操作人");
+      const unlockRemark = requireText(body.unlockRemark, "延期说明");
+      const newDeadline = typeof body.newDeadline === "string" && body.newDeadline.trim() ? body.newDeadline.trim() : "";
+      if (newDeadline && isDeadlinePassed(newDeadline)) {
+        throw new Error("新的截止日期不能早于今天");
+      }
+      project.unlockedBy = unlockBy;
+      project.unlockRemark = unlockRemark;
+      project.unlockedAt = now();
+      if (newDeadline) {
+        project.deadline = newDeadline;
+      }
+      project.status = "in_progress";
+      project.statusText = "施工中";
+      refreshProjectStatus(project);
+      const deadlineMsg = newDeadline ? `，新截止日期：${newDeadline}` : "";
+      appendEvent(project, "解锁", unlockBy, `延期说明：${unlockRemark}${deadlineMsg}`);
     }
 
     project.updatedAt = now();

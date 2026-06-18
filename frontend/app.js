@@ -18,7 +18,8 @@ const els = {
   acceptanceForm: document.querySelector("#acceptanceForm"),
   reviewForm: document.querySelector("#reviewForm"),
   settlementForm: document.querySelector("#settlementForm"),
-  payForm: document.querySelector("#payForm")
+  payForm: document.querySelector("#payForm"),
+  unlockForm: document.querySelector("#unlockForm")
 };
 
 function money(value) {
@@ -79,18 +80,23 @@ function badgeClass(status) {
   if (["accepted", "settled"].includes(status)) return "green";
   if (["acceptance_requested", "settlement_requested", "ready_acceptance"].includes(status)) return "amber";
   if (["rectifying"].includes(status)) return "red";
+  if (["overdue_frozen"].includes(status)) return "overdue";
   return "";
 }
 
 function renderStats() {
   const { stats } = state.data;
-  els.stats.innerHTML = [
+  const items = [
     ["项目数", stats.projectCount],
     ["合同总额", money(stats.totalContract)],
     ["已付金额", money(stats.totalPaid)],
     ["待验收", stats.pendingAcceptance],
     ["待结算", stats.pendingSettlement]
-  ]
+  ];
+  if (stats.overdueCount) {
+    items.push(["超期冻结", `<span style="color:#dc2626">${stats.overdueCount}</span>`]);
+  }
+  els.stats.innerHTML = items
     .map(([label, value]) => `<div class="stat"><span>${label}</span><strong>${value}</strong></div>`)
     .join("");
 }
@@ -106,8 +112,9 @@ function renderProjectList() {
   els.projectList.innerHTML = state.data.projects
     .map(project => {
       const active = project.id === state.selectedProjectId ? " active" : "";
+      const overdueClass = project.status === "overdue_frozen" ? " overdue-card" : "";
       return `
-        <button class="project-card${active}" type="button" data-project-id="${project.id}">
+        <button class="project-card${active}${overdueClass}" type="button" data-project-id="${project.id}">
           <strong>${project.name}</strong>
           <div class="project-meta">
             <span>${project.code} · ${project.owner}</span>
@@ -121,16 +128,34 @@ function renderProjectList() {
 }
 
 function renderSummary(project) {
+  let extraInfo = "";
+  if (project.status === "overdue_frozen") {
+    extraInfo = `
+      <div class="unlock-notice">
+        <strong>⚠ 项目已超期冻结</strong>
+        截止日期 ${project.deadline} 已过，请联系建设单位填写延期说明后解锁恢复。
+      </div>
+    `;
+  } else if (project.unlockedBy) {
+    extraInfo = `
+      <div class="unlock-info">
+        <strong>✓ 项目已解锁</strong>
+        操作人：${project.unlockedBy} · ${dateTime(project.unlockedAt)}<br/>
+        延期说明：${project.unlockRemark}
+      </div>
+    `;
+  }
   els.projectSummary.innerHTML = `
     <div class="summary-grid">
       <div class="summary-main">
         <h2>${project.name}</h2>
         <p>${project.code} · ${project.contractor} · ${project.supervisor}</p>
         <div class="progress-bar"><div class="progress-fill" style="width:${project.progress}%"></div></div>
+        ${extraInfo}
       </div>
       <div class="mini"><span>合同金额</span><strong>${money(project.contractAmount)}</strong></div>
       <div class="mini"><span>已支付</span><strong>${money(project.paidAmount)}</strong></div>
-      <div class="mini"><span>截止日期</span><strong>${project.deadline}</strong></div>
+      <div class="mini"><span>截止日期</span><strong style="${project.status === 'overdue_frozen' ? 'color:#dc2626' : ''}">${project.deadline}</strong></div>
     </div>
   `;
   els.updatedAt.textContent = `更新于 ${dateTime(project.updatedAt)}`;
@@ -146,12 +171,14 @@ function renderFlow(project) {
     settlement_requested: 3,
     settled: 4
   };
-  const activeIndex = indexByStatus[project.status] ?? 0;
+  const isOverdue = project.status === "overdue_frozen";
+  const activeIndex = isOverdue ? 0 : (indexByStatus[project.status] ?? 0);
   const steps = ["施工进度", "申请验收", "验收通过", "申请结算", "完成结算"];
   els.flow.innerHTML = steps
     .map((name, index) => {
       const cls = index < activeIndex ? "done" : index === activeIndex ? "current" : "";
-      return `<div class="flow-step ${cls}"><span>步骤 ${index + 1}</span><strong>${name}</strong></div>`;
+      const overdueBadge = isOverdue && index === 0 ? `<br/><span style="color:#dc2626;font-weight:700;font-size:12px">已超期</span>` : "";
+      return `<div class="flow-step ${cls}"><span>步骤 ${index + 1}</span><strong>${name}${overdueBadge}</strong></div>`;
     })
     .join("");
 }
@@ -176,9 +203,12 @@ function renderTimeline(project) {
 function setFormDisabled(form, disabled) {
   form.setAttribute("aria-disabled", disabled ? "true" : "false");
   [...form.elements].forEach(element => {
-    if (element.tagName !== "BUTTON") return;
     element.disabled = disabled;
   });
+}
+
+function setFormVisible(form, visible) {
+  form.style.display = visible ? "" : "none";
 }
 
 function renderForms(project) {
@@ -194,17 +224,25 @@ function renderForms(project) {
   els.settlementForm.deduction.value = 0;
   els.settlementForm.reason.value = "";
   els.payForm.payComment.value = "";
+  els.unlockForm.unlockRemark.value = "";
+  els.unlockForm.newDeadline.value = "";
 
   const hasPendingAcceptance = project.acceptanceRequests.some(item => item.status === "pending");
   const hasApprovedAcceptance = project.acceptanceRequests.some(item => item.status === "approved");
   const hasPendingSettlement = project.settlementRequests.some(item => item.status === "pending");
   const hasPaidSettlement = project.settlementRequests.some(item => item.status === "paid");
 
-  setFormDisabled(els.progressForm, project.status === "settled");
-  setFormDisabled(els.acceptanceForm, project.progress < 100 || hasPendingAcceptance || hasApprovedAcceptance);
-  setFormDisabled(els.reviewForm, !hasPendingAcceptance);
-  setFormDisabled(els.settlementForm, !hasApprovedAcceptance || hasPendingSettlement || hasPaidSettlement);
-  setFormDisabled(els.payForm, !hasPendingSettlement);
+  const isOverdue = project.status === "overdue_frozen";
+  const user = currentUser();
+  const isOwner = user?.role === "owner";
+
+  setFormDisabled(els.progressForm, project.status === "settled" || isOverdue);
+  setFormDisabled(els.acceptanceForm, project.progress < 100 || hasPendingAcceptance || hasApprovedAcceptance || isOverdue);
+  setFormDisabled(els.reviewForm, !hasPendingAcceptance || isOverdue);
+  setFormDisabled(els.settlementForm, !hasApprovedAcceptance || hasPendingSettlement || hasPaidSettlement || isOverdue);
+  setFormDisabled(els.payForm, !hasPendingSettlement || isOverdue);
+
+  setFormVisible(els.unlockForm, isOverdue && isOwner);
 }
 
 function render() {
@@ -317,6 +355,20 @@ function bindEvents() {
     try {
       await postAction(`/api/projects/${project.id}/settlement-pay`, body);
       showToast("结算已确认");
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+  });
+
+  els.unlockForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const project = currentProject();
+    const user = currentUser();
+    const body = formData(els.unlockForm);
+    body.unlockBy = user.name;
+    try {
+      await postAction(`/api/projects/${project.id}/unlock`, body);
+      showToast("项目已解锁");
     } catch (error) {
       showToast(error.message, "error");
     }
